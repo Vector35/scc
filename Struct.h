@@ -1,6 +1,7 @@
 #ifndef __STRUCT_H__
 #define __STRUCT_H__
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <map>
@@ -32,6 +33,7 @@ class Struct: public RefCountObject
 	bool m_serializationIndexValid;
 	static size_t m_nextSerializationIndex;
 	static std::map< size_t, Ref<Struct> > m_serializationMap;
+	static std::atomic<size_t> m_nextAnonymousIndex;
 
 public:
 	Struct();

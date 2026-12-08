@@ -8,12 +8,13 @@ using namespace std;
 
 size_t Struct::m_nextSerializationIndex = 0;
 map< size_t, Ref<Struct> > Struct::m_serializationMap;
+atomic<size_t> Struct::m_nextAnonymousIndex(0);
 
 
 Struct::Struct()
 {
 	char tempName[64];
-	snprintf(tempName, sizeof(tempName), "<anonymous 0x%p>", this);
+	snprintf(tempName, sizeof(tempName), "<anonymous %zu>", m_nextAnonymousIndex++);
 	m_name = tempName;
 
 	m_width = 0;
@@ -28,7 +29,7 @@ Struct::Struct()
 Struct::Struct(bool isUnion, bool packed)
 {
 	char tempName[64];
-	snprintf(tempName, sizeof(tempName), "<anonymous 0x%p>", this);
+	snprintf(tempName, sizeof(tempName), "<anonymous %zu>", m_nextAnonymousIndex++);
 	m_name = tempName;
 
 	m_width = 0;
@@ -272,8 +273,13 @@ Struct* Struct::Deserialize(InputBlock* input)
 	Struct* result = new Struct();
 	m_serializationMap[i] = result;
 
-	if (!input->ReadString(result->m_name))
+	string name;
+	if (!input->ReadString(name))
 		return NULL;
+
+	// Anonymous names are only unique within the process that assigned them, so keep the new one.
+	if (name.rfind("<anonymous ", 0) != 0)
+		result->m_name = name;
 
 	size_t memberCount;
 	if (!input->ReadNativeInteger(memberCount))

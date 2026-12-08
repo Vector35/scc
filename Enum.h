@@ -1,6 +1,7 @@
 #ifndef __ENUM_H__
 #define __ENUM_H__
 
+#include <atomic>
 #include <string>
 #include <vector>
 #include <map>
@@ -32,6 +33,7 @@ class Enum: public RefCountObject
 	bool m_serializationIndexValid;
 	static size_t m_nextSerializationIndex;
 	static std::map< size_t, Ref<Enum> > m_serializationMap;
+	static std::atomic<size_t> m_nextAnonymousIndex;
 
 public:
 	Enum();

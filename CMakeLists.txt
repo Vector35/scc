@@ -189,8 +189,8 @@ set_target_properties(scc_bootstrap PROPERTIES
 	RUNTIME_OUTPUT_DIRECTORY ${INTERMEDIATE})
 
 macro(runtime_options OUT_VAR LIB_PATH OS_PARENT ARCH_PARENT)
-	file(GLOB H_FILES ${LIB_PATH}/*.h)
-	file(GLOB C_FILES ${LIB_PATH}/*.c)
+	file(GLOB H_FILES RELATIVE ${PROJECT_SOURCE_DIR} ${LIB_PATH}/*.h)
+	file(GLOB C_FILES RELATIVE ${PROJECT_SOURCE_DIR} ${LIB_PATH}/*.c)
 	set(${OUT_VAR} ${${ARCH_PARENT}} ${${OS_PARENT}})
 	foreach(HEADER ${H_FILES})
 		list(APPEND ${OUT_VAR} --header ${HEADER})

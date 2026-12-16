@@ -68,18 +68,20 @@ set_target_properties(scc_codegen PROPERTIES
 	BUILD_WITH_INSTALL_RPATH OFF
 	RUNTIME_OUTPUT_DIRECTORY ${INTERMEDIATE}/codegen)
 
-execute_process(COMMAND git describe --tags HEAD WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-	OUTPUT_VARIABLE REV OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND git describe --tags --match "v[0-9]*.[0-9]*.[0-9]*" HEAD
+	WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+	RESULT_VARIABLE SCC_DESCRIBE_RESULT
+	OUTPUT_VARIABLE SCC_REVISION
+	OUTPUT_STRIP_TRAILING_WHITESPACE
+	ERROR_QUIET)
 
-execute_process(COMMAND ${Python3_EXECUTABLE} -c "print('${REV}'[1:].replace('-','.').split('.')[0])" OUTPUT_VARIABLE MAJOR
-	OUTPUT_STRIP_TRAILING_WHITESPACE)
-execute_process(COMMAND ${Python3_EXECUTABLE} -c "print('${REV}'[1:].replace('-','.').split('.')[1])" OUTPUT_VARIABLE MINOR
-	OUTPUT_STRIP_TRAILING_WHITESPACE)
-execute_process(COMMAND ${Python3_EXECUTABLE} -c "print('${REV}'[1:].replace('-','.').split('.')[2])" OUTPUT_VARIABLE BUILD
-	OUTPUT_STRIP_TRAILING_WHITESPACE)
-
-add_custom_command(OUTPUT ${INTERMEDIATE}/Version.cpp
-	COMMAND ${CMAKE_COMMAND} -E echo \"const char* g_versionString = \\\"${MAJOR}.${MINOR}.${BUILD}\\\"\;\" > ${INTERMEDIATE}/Version.cpp)
+# Shallow checkouts may not have any reachable version tags.
+set(SCC_VERSION "git")
+if(SCC_DESCRIBE_RESULT STREQUAL "0" AND SCC_REVISION MATCHES "^v([0-9]+\\.[0-9]+\\.[0-9]+)($|-)")
+	set(SCC_VERSION "${CMAKE_MATCH_1}")
+endif()
+file(CONFIGURE OUTPUT "${INTERMEDIATE}/Version.cpp"
+	CONTENT "const char* g_versionString = \"@SCC_VERSION@\";\n" @ONLY)
 
 add_executable(makeopstr ${PROJECT_SOURCE_DIR}/asmx86/makeopstr.cpp)
 
